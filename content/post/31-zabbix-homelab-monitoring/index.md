@@ -1,6 +1,6 @@
 ---
 slug: zabbix-homelab-monitoring
-title: Monitoring my homelab with Zabbix
+title: Zabbix PoC to monitor my homelab
 description: I run Zabbix 8.0 with Docker Compose, collect Proxmox and UniFi metrics, discover containers, and test Ntfy alerts and the Zabbix mobile app.
 date: 2026-12-09
 draft: true
@@ -15,7 +15,7 @@ image: ""
 
 ## Intro
 
-I want one monitoring tool for my homelab, and Zabbix is one I've been meaning to learn because it's used in industry. Installing it is only the first test. I want to see what it takes to bring in my Proxmox cluster, the VM running my Docker applications, and the switch and access point that connect them.
+I'm testing Zabbix as a proof of concept to see how it compares with Checkmk Community for monitoring my homelab. I've been meaning to learn Zabbix because it's used in industry, but getting it installed is only the first test. I want to see what it takes to bring in my Proxmox cluster, the VM running my Docker applications, and the switch and access point that connect them.
 
 I'm giving Zabbix 8.0 the same targets I used for Checkmk Community. I also have a failure in mind: stop Portainer and see whether an alert gets to my phone through [Ntfy]({{< ref "post/5-notification-system-gotify-vs-ntfy" >}}). That gives me a way to test the monitoring instead of simply admiring the dashboard.
 

@@ -1,6 +1,6 @@
 ---
 slug: checkmk-community-homelab-monitoring
-title: Monitoring my homelab with Checkmk Community
+title: Checkmk PoC to monitor my homelab
 description: I test Checkmk Community on Proxmox, Docker and UniFi, from a native install to a Compose stack that sends real Portainer alerts through Ntfy.
 date: 2026-12-09
 draft: true
@@ -15,9 +15,11 @@ image: ""
 
 ## Intro
 
-I already have [Ntfy sending notifications to my phone]({{< ref "post/5-notification-system-gotify-vs-ntfy" >}}). What's missing is something to tell it that a host is down or a container has stopped, and a place to look at the metrics afterwards. I start with Checkmk Community because its interface looks like a good place to learn my way around a monitoring tool.
+I already have [Ntfy sending notifications to my phone]({{< ref "post/5-notification-system-gotify-vs-ntfy" >}}). What's missing is something to tell it that a host is down or a container has stopped, and a place to look at the metrics afterwards.
 
-For this proof of concept I pick a Proxmox node, the VM running my Docker applications, a UniFi switch and an access point. I also want to see whether Checkmk can tell me about an individual container. The Docker VM can be perfectly healthy while Portainer is doing absolutely nothing.
+I want to compare Checkmk Community and Zabbix before I pick a monitoring tool for my homelab. I start with Checkmk because its interface looks easier to get into.
+
+For this proof of concept, I pick a Proxmox node, the VM running my Docker applications, a UniFi switch and an access point. I also want to see whether Checkmk can tell me about an individual container. The Docker VM can be perfectly healthy while Portainer is doing absolutely nothing.
 
 ## Installation
 
