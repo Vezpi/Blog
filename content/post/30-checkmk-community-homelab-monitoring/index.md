@@ -2,7 +2,7 @@
 slug: checkmk-community-homelab-monitoring
 title: Checkmk PoC to monitor my homelab
 description: I test Checkmk Community on Proxmox, Docker and UniFi, from a native install to a Compose stack that sends real Portainer alerts through Ntfy.
-date: 2026-12-09
+date: 2026-12-11
 draft: true
 tags:
   - docker
@@ -15,17 +15,17 @@ image: ""
 
 ## Intro
 
-I already have [Ntfy sending notifications to my phone]({{< ref "post/5-notification-system-gotify-vs-ntfy" >}}). What's missing is something to tell it that a host is down or a container has stopped, and a place to look at the metrics afterwards.
+I've had services in my homelab stop working without a single notification. The Docker VM can be up while an application inside it is down. And if a disk is slowly filling up, I'd rather see it coming than find out when a service can no longer write to it. I already use [Ntfy to get notifications on my phone]({{< ref "post/5-notification-system-gotify-vs-ntfy" >}}). Now I want something that tells Ntfy when there's a problem and keeps enough history for me to work out what happened.
 
-I want to compare Checkmk Community and Zabbix before I pick a monitoring tool for my homelab. I start with Checkmk because its interface looks easier to get into.
+I want one self-hosted tool for health checks, metrics and alerts across the lab. Uptime Kuma is geared towards endpoint checks and status pages, Dozzle towards container logs, and Beszel towards host and container metrics. I set those aside without installing them. Checkmk Community looks easier to get into, and I want to learn Zabbix because it's used in industry. Both look like they could cover the whole lab, so I give each a proof of concept before choosing.
 
-For this proof of concept, I pick a Proxmox node, the VM running my Docker applications, a UniFi switch and an access point. I also want to see whether Checkmk can tell me about an individual container. The Docker VM can be perfectly healthy while Portainer is doing absolutely nothing.
+I start with Checkmk. I pick a Proxmox node, the VM running my Docker applications and its containers, a UniFi switch and an access point. I also want to see if stopping Portainer gets an alert to my phone.
 
 ## Installation
 
 ### Native package
 
-I first try Checkmk Community 2.5.0p19 on a dedicated Ubuntu VM. After downloading the DEB, I install it, verify the version and create a site. In Checkmk, a site is an instance with its own configuration and monitoring data.
+My first plan is to give Checkmk its own Ubuntu VM and install it directly on the guest. I download the Checkmk Community 2.5.0p19 DEB, install it, verify the version and create a site. In Checkmk, a site is an instance with its own configuration and monitoring data.
 
 ```bash
 sudo apt install ./check-mk-community-2.5.0p19_0.noble_amd64.deb
@@ -33,11 +33,11 @@ omd version
 sudo omd create homelab_poc
 ```
 
-The install works. What puts me off is having to track the DEBs and deal with site migrations myself. I'd considered a separate VM for Zabbix too. That's two guests to maintain before I've even picked a monitor. One VM with two Compose projects will do.
+The install works, but I don't want to manage downloaded DEBs, keep track of the installed version and handle site migrations myself. I was also considering a separate VM for Zabbix. That's two guests to maintain before I've even picked a monitor. I move the tests to a new VM with Docker and run Checkmk and Zabbix side by side as separate Compose projects, each with its own network and volumes.
 
 ### Docker Compose
 
-I use my [Ansible playbook to provision a new VM]({{< ref "post/28-provision-proxmox-vm-ansible" >}}), with 2 vCPUs, 8 GiB of RAM and a 50 GiB OS disk. I follow [Docker's Ubuntu instructions](https://docs.docker.com/engine/install/ubuntu/) to install Docker Engine and the Compose plug-in. This VM is separate from the Docker VM it will monitor, so I can stop the application runtime without stopping Checkmk too.
+I use my [Ansible playbook to provision the shared monitoring VM]({{< ref "post/28-provision-proxmox-vm-ansible" >}}), with 2 vCPUs, 8 GiB of RAM and a 50 GiB OS disk. I follow [Docker's Ubuntu instructions](https://docs.docker.com/engine/install/ubuntu/) to install Docker Engine and the Compose plug-in. This VM is separate from the Docker VM it will monitor, so I can stop the application runtime without stopping Checkmk too.
 
 I put this `docker-compose.yml` in a `checkmk` directory on the monitoring VM:
 
@@ -154,6 +154,6 @@ docker compose stop
 
 ## Conclusion
 
-Checkmk Community gets me from an empty site to a real phone alert. I can bring Proxmox's view of a guest together with what its own agent sees, and put the switch and access point in the same tool. The difference between discovering services and activating them takes a moment to learn, but I like being able to review what I've added before it goes live.
+I like Checkmk. The UI is sleek, and I can tell at a glance when everything is green. That service view feels familiar from my time using Centreon. The test did what I wanted: I could see my Proxmox node, the Docker VM and the UniFi gear in one place, and I got a notification when I stopped Portainer.
 
-The part I'd want to revisit is Docker. Importing 46 names once is manageable. Remembering to update the list every time I change the lab is a different job. That's the workflow I want to pay attention to in the next proof of concept.
+Docker is where it falls down for me. In Community, I have to import the containers myself, and each one becomes a separate host. Importing 46 names once is fine. Keeping a flat list of container hosts up to date as I add and remove applications is more than I want to manage. That's the part I'll pay closest attention to when I try Zabbix.
