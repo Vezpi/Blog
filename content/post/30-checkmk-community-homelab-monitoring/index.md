@@ -3,7 +3,7 @@ slug: checkmk-community-homelab-monitoring
 title: Checkmk PoC to monitor my homelab
 description: I test Checkmk Community to monitor my homelab. I set up checks for Proxmox, Docker and UniFi, then stop Portainer to see if Ntfy alerts me.
 date: 2026-11-21
-draft: true
+draft: false
 tags:
   - checkmk
   - docker
