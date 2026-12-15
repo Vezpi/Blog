@@ -11,7 +11,7 @@ tags:
   - ntfy
 categories:
   - homelab
-image: ""
+image: cover-30.webp
 ---
 
 ## Intro
