@@ -16,7 +16,7 @@ image: ""
 
 ## Intro
 
-I've had services in my homelab stop working without a single notification. The Docker VM can be up while an application inside it is down. And if a disk is slowly filling up, I'd rather see it coming than find out when a service can no longer write to it. I already use [Ntfy to get notifications on my phone]({{< ref "post/5-notification-system-gotify-vs-ntfy" >}}). Now I want something that tells Ntfy when there's a problem and keeps enough history for me to work out what happened.
+📖 I've had services in my homelab stop working without a single notification. The Docker VM can be up while an application inside it is down. And if a disk is slowly filling up, I'd rather see it coming than find out when a service can no longer write to it. I already use [Ntfy to get notifications on my phone]({{< ref "post/5-notification-system-gotify-vs-ntfy" >}}). Now I want something that tells Ntfy when there's a problem and keeps enough history for me to work out what happened.
 
 I want one self-hosted tool for health checks, metrics and alerts across the lab. Uptime Kuma is geared towards endpoint checks and status pages, Dozzle towards container logs, and Beszel towards host and container metrics. I set those aside without installing them. Checkmk Community looks easier to get into, and I want to learn Zabbix because it's used in industry. Both look like they could cover the whole lab, so I give each a proof of concept before choosing.
 
@@ -34,7 +34,7 @@ omd version
 sudo omd create homelab_poc
 ```
 
-The install works, but I don't want to manage downloaded DEBs, keep track of the installed version and handle site migrations myself. I was also considering a separate VM for Zabbix. That's two guests to maintain before I've even picked a monitor. I move the tests to a new VM with Docker and run Checkmk and Zabbix side by side as separate Compose projects, each with its own network and volumes.
+🔁 The install works, but I don't want to manage downloaded DEBs, keep track of the installed version and handle site migrations myself. I was also considering a separate VM for Zabbix. That's two guests to maintain before I've even picked a monitor. I move the tests to a new VM with Docker and run Checkmk and Zabbix side by side as separate Compose projects, each with its own network and volumes.
 
 ### Docker Compose
 
@@ -86,7 +86,7 @@ I give the [Proxmox API integration](https://docs.checkmk.com/latest/en/monitori
 
 In Checkmk, I go to `Setup` > `Agents` > `VM, cloud, container` > `Proxmox VE` > `Add rule`. I enter the user's full login, including `@pve`, and its password, then use `Conditions` > `Folder` to limit the rule to `Proxmox`. When I switch the Checkmk host entry to a short name, I use `Specify Proxmox VE host via IP address` in the rule to tell the integration where to connect.
 
-I rescan the host and click `Monitor undecided services`. That's two separate steps: discovery tells me what Checkmk found, and I choose what to monitor. There's one more click before the new checks go live. Under `Changes`, I select `Activate pending changes`. After that, I can see the API checks returning data.
+💡 I rescan the host and click `Monitor undecided services`. That's two separate steps: discovery tells me what Checkmk found, and I choose what to monitor. There's one more click before the new checks go live. Under `Changes`, I select `Activate pending changes`. After that, I can see the API checks returning data.
 
 ![The activation dialog is a separate step after service discovery. Screenshot cropped to the controls.](images/checkmk-activate-pending-changes-crop.webp)
 
@@ -126,7 +126,7 @@ sudo dnf install epel-release
 sudo dnf install python3-docker
 ```
 
-In `/etc/check_mk/docker.cfg`, I set `container_id: name` and remove `docker_node_disk_usage` from the skip list. Using names matters here. I'm about to import names from `docker ps`, and the imported Checkmk hosts need to match what the plug-in reports.
+ℹ️ In `/etc/check_mk/docker.cfg`, I set `container_id: name` and remove `docker_node_disk_usage` from the skip list. Using names matters here. I'm about to import names from `docker ps`, and the imported Checkmk hosts need to match what the plug-in reports.
 
 A rescan now finds Docker services on the VM. To make each container visible on its own, I create a `Docker` folder and set these defaults for the hosts I'll import:
 
@@ -199,7 +199,7 @@ That gets a message to my phone. Now I want to see what happens when something a
 
 ### Stop Portainer
 
-I first try `docker compose down` in the Portainer stack. That removes the container, which isn't quite the failure I'm trying to observe. For the next attempt I leave the container around in the stopped state:
+🚨 I first try `docker compose down` in the Portainer stack. That removes the container, which isn't quite the failure I'm trying to observe. For the next attempt I leave the container around in the stopped state:
 
 ```bash
 docker compose stop
@@ -213,4 +213,4 @@ docker compose stop
 
 I like Checkmk. The UI is sleek, and I can tell at a glance when everything is green. That service view feels familiar from my time using Centreon. The test did what I wanted: I could see my Proxmox node, the Docker VM and the UniFi gear in one place, and I got a notification when I stopped Portainer.
 
-Docker is where it falls down for me. In Community, I have to import the containers myself, and each one becomes a separate host. Importing 46 names once is fine. Keeping a flat list of container hosts up to date as I add and remove applications is more than I want to manage. That's the part I'll pay closest attention to when I try Zabbix.
+⚠️ Docker is where it falls down for me. In Community, I have to import the containers myself, and each one becomes a separate host. Importing 46 names once is fine. Keeping a flat list of container hosts up to date as I add and remove applications is more than I want to manage. That's the part I'll pay closest attention to when I try Zabbix.
