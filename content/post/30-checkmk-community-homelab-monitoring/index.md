@@ -1,7 +1,7 @@
 ---
 slug: checkmk-community-homelab-monitoring
 title: Checkmk PoC to monitor my homelab
-description: I test Checkmk Community on Proxmox, Docker and UniFi, from a native install to a Compose stack that sends real Portainer alerts through Ntfy.
+description: I test Checkmk Community to monitor my homelab. I set up checks for Proxmox, Docker and UniFi, then stop Portainer to see if Ntfy alerts me.
 date: 2026-11-21
 draft: true
 tags:
